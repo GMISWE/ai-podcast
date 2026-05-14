@@ -13,7 +13,7 @@
     --bg-1: #050505;
     --bg-2: #0a0a0a;
     --line: rgba(255, 255, 255, 0.10);
-    --line-dim: rgba(255, 255, 255, 0.06);
+    --line-dim: rgba(255, 255, 255, 0.12);
     --line-strong: rgba(255, 255, 255, 0.22);
     --text: #ffffff;
     --text-dim: #b8b8b8;
@@ -399,6 +399,10 @@
     margin: 20px -28px -28px;
     padding: 20px 28px 28px;
     border-top: 1px solid var(--line);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
   }
   .transcript-head {
     display: flex; align-items: center; justify-content: space-between;
@@ -409,7 +413,8 @@
     color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.18em;
   }
   .transcript {
-    max-height: 220px;
+    flex: 1;
+    min-height: 0;
     overflow-y: auto;
     padding-right: 8px;
   }
@@ -420,7 +425,7 @@
     grid-template-columns: 90px 1fr;
     gap: 24px;
     padding: 14px 0;
-    border-bottom: 1px solid var(--line-dim);
+    border-bottom: 1px solid var(--line);
     animation: fadeUp 0.4s ease;
   }
   .line:last-child { border-bottom: none; }
@@ -435,10 +440,10 @@
   .line .who .idx { color: var(--text-faint); }
   .line.host .who { color: var(--accent); }
   .line.guest .who { color: var(--text); }
-  .line .text { font-size: 17px; line-height: 1.7; color: var(--text-faint); }
+  .line .text { font-size: 17px; line-height: 1.7; color: var(--text-dim); font-weight: 450; }
   .line .text .w { transition: color 0.15s; }
   .line .text .w.spoken { color: var(--text); }
-  .line.active { background: linear-gradient(90deg, rgba(201,245,66,0.04), transparent); }
+  .line.active { background: linear-gradient(90deg, rgba(201,245,66,0.09), transparent); }
 
   .empty {
     color: var(--text-faint);
@@ -456,6 +461,60 @@
     color: var(--text-faint);
     text-transform: uppercase; letter-spacing: 0.18em;
   }
+
+  /* ---------- DOWNLOAD BUTTON ---------- */
+  .dl-btn {
+    font-family: var(--mono); font-size: 10px;
+    color: var(--accent); border: 1px solid var(--accent);
+    background: transparent; padding: 8px 12px; cursor: pointer;
+    text-transform: uppercase; letter-spacing: 0.16em;
+    transition: all 0.15s; white-space: nowrap;
+  }
+  .dl-btn:hover:not(:disabled) { background: rgba(201,245,66,0.1); }
+  .dl-btn:disabled { color: var(--text-faint); border-color: var(--line); cursor: not-allowed; }
+  .dl-btn.packaging { color: var(--text-dim); border-color: var(--line-strong); }
+
+  /* ---------- PARALLEL FANOUT ---------- */
+  .fanout { display: flex; flex-direction: column; gap: 10px; padding: 14px 0; }
+  .fanout-head {
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--mono); font-size: 10px;
+    color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.18em;
+  }
+  .fanout-head .fanout-title { color: var(--accent); }
+  .fanout-rows { display: flex; flex-direction: column; gap: 5px; max-height: 220px; overflow-y: auto; padding-right: 4px; }
+  .fanout-rows::-webkit-scrollbar { width: 3px; }
+  .fanout-rows::-webkit-scrollbar-thumb { background: var(--line-strong); }
+  .fanout-row {
+    display: grid; grid-template-columns: 28px 56px 1fr 52px;
+    align-items: center; gap: 10px;
+    font-family: var(--mono); font-size: 10px;
+    color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.14em;
+  }
+  .fanout-row .fi { color: var(--text-faint); }
+  .fanout-row .fr { color: var(--text-faint); }
+  .fanout-row .fr.host  { color: var(--accent); }
+  .fanout-row .fr.guest { color: var(--text); }
+  .fanout-bar {
+    height: 6px; background: rgba(255,255,255,0.06);
+    position: relative; overflow: hidden;
+  }
+  .fanout-bar .fill {
+    position: absolute; left: 0; top: 0; bottom: 0; width: 0;
+    background: var(--text-faint);
+    transition: width 0.08s linear, background 0.2s;
+  }
+  .fanout-row.done .fanout-bar .fill { background: var(--accent); }
+  .fanout-row.error .fanout-bar .fill { background: var(--danger); }
+  .fanout-row .fl { text-align: right; color: var(--text-faint); }
+  .fanout-row.done .fl  { color: var(--accent); }
+  .fanout-row.error .fl { color: var(--danger); }
+  @keyframes fanoutPulse {
+    0%   { width: 0; background: var(--accent); }
+    50%  { width: 4%; background: var(--accent); }
+    100% { width: 0; background: var(--text-faint); }
+  }
+  .fanout.firing .fanout-bar .fill { animation: fanoutPulse 0.6s ease-out; }
 
   /* ---------- DURATION SELECTOR ---------- */
   .dur-row { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -498,16 +557,27 @@
   .voice-grid {
     display: flex; flex-wrap: wrap; gap: 6px;
     padding: 12px 14px;
+    max-height: 130px; overflow-y: auto;
   }
+  .voice-grid::-webkit-scrollbar { width: 4px; }
+  .voice-grid::-webkit-scrollbar-track { background: transparent; }
+  .voice-grid::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 2px; }
   .voice-chip {
     font-family: var(--mono); font-size: 11px;
     color: var(--text-dim); border: 1px solid var(--line);
     padding: 6px 10px; cursor: pointer; background: transparent;
     text-transform: uppercase; letter-spacing: 0.12em;
     transition: all 0.15s; display: flex; align-items: center; gap: 8px;
+    text-align: left;
   }
   .voice-chip:hover { color: var(--text); border-color: var(--line-strong); }
   .voice-chip.selected { color: var(--accent); border-color: var(--accent); background: rgba(201,245,66,0.06); }
+  .voice-chip .vname { font-weight: 600; }
+  .voice-chip .vdesc {
+    text-transform: none; letter-spacing: 0.02em; font-size: 9.5px;
+    color: var(--text-faint); margin-left: 6px;
+  }
+  .voice-chip.selected .vdesc { color: var(--text-dim); }
   .voice-chip .preview-btn {
     width: 14px; height: 14px; flex-shrink: 0;
     color: var(--text-faint); cursor: pointer;
@@ -515,6 +585,13 @@
   }
   .voice-chip:hover .preview-btn, .voice-chip.selected .preview-btn { color: currentColor; }
   .voice-chip.previewing { border-color: var(--accent); }
+  .voice-chip.auto-chip { border-style: dashed; }
+  .voice-chip.auto-chip .vdesc { color: var(--text-faint); }
+  .vp-label .auto-tag {
+    color: var(--text-faint); font-size: 10px;
+    margin-left: 6px; text-transform: uppercase; letter-spacing: 0.12em;
+  }
+  .vp-label .auto-tag.active { color: var(--accent); }
 
   /* ---------- SCRIPT STREAM ---------- */
   .script-stream {
@@ -705,6 +782,7 @@
         </div>
 
         <div class="topic-suggest">
+          <span style="font-family:var(--mono);font-size:9px;color:var(--text-faint);text-transform:uppercase;letter-spacing:0.18em;margin-right:4px;align-self:center;">Examples</span>
           <span class="tag" data-t="The future of synthetic data">Synthetic data</span>
           <span class="tag" data-t="Inference at the edge">Edge inference</span>
           <span class="tag" data-t="Open-weight model economics">Open models</span>
@@ -728,7 +806,7 @@
         <!-- Host -->
         <div class="voice-picker" id="vp-host">
           <div class="voice-picker-head">
-            <div class="vp-label"><span style="color:var(--text-faint)">Host Voice</span>&nbsp;/&nbsp;<span class="selected-name" id="vp-host-sel">Alex</span></div>
+            <div class="vp-label"><span style="color:var(--text-faint)">Host Voice</span>&nbsp;/&nbsp;<span class="selected-name" id="vp-host-sel">Alex</span><span class="auto-tag active" id="vp-host-mode">Auto</span></div>
             <div class="gender-tabs">
               <button class="gender-tab active" data-role="host" data-gender="male">Male</button>
               <button class="gender-tab" data-role="host" data-gender="female">Female</button>
@@ -741,7 +819,7 @@
         <!-- Guest -->
         <div class="voice-picker" id="vp-guest">
           <div class="voice-picker-head">
-            <div class="vp-label"><span style="color:var(--text-faint)">Guest Voice</span>&nbsp;/&nbsp;<span class="selected-name" id="vp-guest-sel">Dennis</span></div>
+            <div class="vp-label"><span style="color:var(--text-faint)">Guest Voice</span>&nbsp;/&nbsp;<span class="selected-name" id="vp-guest-sel">Dennis</span><span class="auto-tag active" id="vp-guest-mode">Auto</span></div>
             <div class="gender-tabs">
               <button class="gender-tab active" data-role="guest" data-gender="male">Male</button>
               <button class="gender-tab" data-role="guest" data-gender="female">Female</button>
@@ -786,6 +864,13 @@
             <svg id="constellation-svg" preserveAspectRatio="none"></svg>
           </div>
           <div id="script-stream" class="script-stream"></div>
+          <div id="fanout" class="fanout" style="display:none;">
+            <div class="fanout-head">
+              <span class="fanout-title">⏵ Parallel TTS Synthesis</span>
+              <span class="fanout-sub">All <span id="fanout-n">0</span> requests fired simultaneously</span>
+            </div>
+            <div id="fanout-rows" class="fanout-rows"></div>
+          </div>
           <div id="log" class="log"></div>
         </div>
 
@@ -800,8 +885,8 @@
                 </div>
                 <div class="role-num">01</div>
               </div>
-              <div class="name">Roan</div>
-              <div class="title">Host, AI Podcast</div>
+              <div class="name" id="h-name">Alex</div>
+              <div class="title" id="h-title">Host, AI Podcast</div>
               <div class="speaker-foot">
                 <div class="waveform"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
                 <div id="host-pill" class="live-pill"><div class="led"></div>Ready</div>
@@ -841,6 +926,10 @@
               <span>Segment</span>
               <span class="big" id="seg-count">— / —</span>
             </div>
+            <button id="dl-btn" class="dl-btn" disabled>
+              <svg width="12" height="12" style="vertical-align:-2px;margin-right:6px"><use href="#i-arrow"/></svg>
+              <span id="dl-btn-text">Download MP3</span>
+            </button>
           </div>
         </div>
       </div>
@@ -1058,19 +1147,19 @@
         </div>
 
         <div id="pane-voices" class="code-pane">
-          <div class="code-block"><span class="com">// Available validated Inworld TTS-2 voices</span>
-<span class="kw">const</span> VOICES = {
-  male:   [<span class="str">'Alex'</span>, <span class="str">'Dennis'</span>, <span class="str">'Carter'</span>, <span class="str">'Blake'</span>],
-  female: [<span class="str">'Luna'</span>, <span class="str">'Ashley'</span>, <span class="str">'Sarah'</span>, <span class="str">'Elena'</span>, <span class="str">'Julia'</span>],
-};
+          <div class="code-block"><span class="com">// 25 English Inworld TTS-2 voices with persona metadata —</span>
+<span class="com">// fed to the script LLM so it can match voice to character.</span>
+<span class="kw">const</span> ENGLISH_VOICES = [
+  { id: <span class="str">'Alex'</span>,   gender: <span class="str">'male'</span>,   description: <span class="str">'Energetic mid-range male'</span>, tags: [<span class="str">'friendly'</span>, <span class="str">'expressive'</span>] },
+  { id: <span class="str">'Priya'</span>,  gender: <span class="str">'female'</span>, description: <span class="str">'Female, Indian accent'</span>,    tags: [<span class="str">'friendly'</span>, <span class="str">'gentle'</span>] },
+  { id: <span class="str">'Clive'</span>,  gender: <span class="str">'male'</span>,   description: <span class="str">'British male, calm'</span>,        tags: [<span class="str">'calm'</span>, <span class="str">'british'</span>] },
+  <span class="com">// …22 more</span>
+];
 
-<span class="com">// Serve voice list + defaults from the Node server</span>
-app.<span class="fn">get</span>(<span class="str">'/api/voices'</span>, (req, res) => {
-  res.<span class="fn">json</span>({
-    ...VOICES,
-    defaults: { host: <span class="str">'Alex'</span>, guest: <span class="str">'Dennis'</span> },
-  });
-});
+<span class="com">// Auto mode: LLM picks voice IDs alongside the script in one call,</span>
+<span class="com">// matching guest_gender and any accent cue in the guest's name.</span>
+<span class="kw">const</span> hostVoice  = <span class="fn">resolveVoice</span>(req.host_voice,  meta.host_voice,  <span class="str">'male'</span>);
+<span class="kw">const</span> guestVoice = <span class="fn">resolveVoice</span>(req.guest_voice, meta.guest_voice, meta.guest_gender);
 
 <span class="com">// Preview a voice before recording (short TTS sample)</span>
 app.<span class="fn">get</span>(<span class="str">'/api/preview-voice'</span>, <span class="kw">async</span> (req, res) => {
@@ -1103,6 +1192,7 @@ app.<span class="fn">get</span>(<span class="str">'/api/preview-voice'</span>, <
   const mName = $('#m-name');
   const mTitle = $('#m-title');
   const mRuntime = $('#m-runtime');
+  const hName = $('#h-name');
   const gName = $('#g-name');
   const gTitle = $('#g-title');
   const cardHost = $('#card-host');
@@ -1138,10 +1228,14 @@ app.<span class="fn">get</span>(<span class="str">'/api/preview-voice'</span>, <
   let selectedDuration = 1;
   let selectedHostVoice = 'Alex';
   let selectedGuestVoice = 'Dennis';
-  let voiceData = { male: [], female: [] };
+  let voiceData = { voices: [], male: [], female: [] };
   let hostGender = 'male';
   let guestGender = 'male';
+  let hostVoiceMode = 'auto';   // 'auto' = let LLM pick; 'manual' = use selectedHostVoice
+  let guestVoiceMode = 'auto';
   let previewAudio = null;
+  let previewingChip = null;
+  const voicePreviewCache = {}; // voice_id → Audio object (preloaded)
 
   // ---------- Constellation animation ----------
   function startConstellation() {
@@ -1179,6 +1273,99 @@ app.<span class="fn">get</span>(<span class="str">'/api/preview-voice'</span>, <
     }
     constInterval = setInterval(frame, 50);
   }
+  // ---------- Parallel-fanout viz ----------
+  const FANOUT_EXPECTED_MS = 8000; // tuned so bars reach ~40-60% before a typical TTS resolves
+  let fanoutState = null;
+
+  function startFanout(total) {
+    stopFanout();
+    $('#const-wrap').style.display = 'none';
+    scriptStreamEl.style.display = 'none';
+    const wrap = $('#fanout');
+    wrap.style.display = '';
+    $('#fanout-n').textContent = total;
+    const rows = $('#fanout-rows');
+    rows.innerHTML = '';
+    const rowEls = [];
+    for (let i = 0; i < total; i++) {
+      const row = document.createElement('div');
+      row.className = 'fanout-row';
+      row.dataset.idx = i;
+      row.innerHTML = `<span class="fi">${String(i+1).padStart(2,'0')}</span><span class="fr">…</span><div class="fanout-bar"><div class="fill"></div></div><span class="fl">·</span>`;
+      rows.appendChild(row);
+      rowEls.push(row);
+    }
+    // Brief synchronized pulse to emphasize "all fired at once".
+    wrap.classList.add('firing');
+    setTimeout(() => wrap.classList.remove('firing'), 650);
+
+    fanoutState = {
+      total,
+      startedAt: new Array(total).fill(null),
+      done: new Array(total).fill(false),
+      rowEls,
+      raf: null,
+      doneCount: 0,
+    };
+
+    const tick = () => {
+      if (!fanoutState) return;
+      const now = performance.now();
+      for (let i = 0; i < fanoutState.total; i++) {
+        if (fanoutState.done[i]) continue;
+        const s = fanoutState.startedAt[i];
+        if (s == null) continue;
+        const pct = Math.min(95, ((now - s) / FANOUT_EXPECTED_MS) * 100);
+        const fill = fanoutState.rowEls[i].querySelector('.fill');
+        if (fill) fill.style.width = pct + '%';
+      }
+      fanoutState.raf = requestAnimationFrame(tick);
+    };
+    fanoutState.raf = requestAnimationFrame(tick);
+  }
+
+  function fanoutMarkStart(i, speaker) {
+    if (!fanoutState || i >= fanoutState.total) return;
+    fanoutState.startedAt[i] = performance.now();
+    const row = fanoutState.rowEls[i];
+    if (!row) return;
+    const fr = row.querySelector('.fr');
+    if (fr) {
+      fr.textContent = speaker;
+      fr.classList.add(speaker === 'HOST' ? 'host' : 'guest');
+    }
+  }
+
+  function fanoutMarkDone(i, errored) {
+    if (!fanoutState || i >= fanoutState.total) return;
+    if (fanoutState.done[i]) return;
+    fanoutState.done[i] = true;
+    fanoutState.doneCount++;
+    const row = fanoutState.rowEls[i];
+    if (!row) return;
+    const s = fanoutState.startedAt[i] || performance.now();
+    const elapsedMs = performance.now() - s;
+    const fill = row.querySelector('.fill');
+    if (fill) fill.style.width = '100%';
+    row.classList.add(errored ? 'error' : 'done');
+    const fl = row.querySelector('.fl');
+    if (fl) fl.textContent = errored ? 'err' : (elapsedMs / 1000).toFixed(1) + 's';
+    if (fanoutState.doneCount >= fanoutState.total && fanoutState.raf) {
+      cancelAnimationFrame(fanoutState.raf);
+      fanoutState.raf = null;
+    }
+  }
+
+  function stopFanout() {
+    if (fanoutState && fanoutState.raf) cancelAnimationFrame(fanoutState.raf);
+    fanoutState = null;
+  }
+
+  function hideFanout() {
+    stopFanout();
+    $('#fanout').style.display = 'none';
+  }
+
   function stopConstellation() {
     if (constInterval) clearInterval(constInterval);
     constInterval = null;
@@ -1339,10 +1526,8 @@ app.<span class="fn">get</span>(<span class="str">'/api/preview-voice'</span>, <
       const cut = Math.floor(spans.length * frac);
       spans.forEach((sp, i) => sp.classList.toggle('spoken', i < cut));
     }
-    if (lineIdx !== lastScrolledLine) {
-      lastScrolledLine = lineIdx;
-      row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    }
+    // No auto-scroll during playback — the user controls scroll position.
+    lastScrolledLine = lineIdx;
   }
 
   function updateProgress() {
@@ -1361,8 +1546,41 @@ app.<span class="fn">get</span>(<span class="str">'/api/preview-voice'</span>, <
     if (cur) highlightWords(currentIndex, cur.currentTime);
   }
 
+  function syncActiveFromIndex() {
+    if (currentIndex < 0 || !episode.lines[currentIndex]) return;
+    const speaker = episode.lines[currentIndex].speaker;
+    const hostActive = speaker === 'HOST';
+    // Update the speaker cards only when the active speaker actually changes
+    // (avoids per-frame DOM thrash).
+    if (cardHost.classList.contains('active') !== hostActive) {
+      cardHost.classList.toggle('active', hostActive);
+      cardGuest.classList.toggle('active', !hostActive);
+      setPillText(hostPillEl(),  hostActive ? 'On Air' : 'Ready');
+      setPillText(guestPillEl(), hostActive ? 'Standby' : 'On Air');
+    }
+    // The transcript active line CAN change even when speaker stays the same
+    // (e.g. two HOST lines in a row), so handle this independently.
+    const curActiveEl = transcriptEl.querySelector('.line.active');
+    if (!curActiveEl || Number(curActiveEl.dataset.idx) !== currentIndex) {
+      if (curActiveEl) curActiveEl.classList.remove('active');
+      const target = transcriptEl.querySelector(`.line[data-idx="${currentIndex}"]`);
+      if (target) target.classList.add('active');
+    }
+  }
+
   function tick() {
     updateProgress();
+    syncActiveFromIndex();
+    // Safety net for browsers that occasionally fail to fire 'ended' on very
+    // short clips. Wait a generous 200 ms PAST duration before force-advancing
+    // so we never race the real 'ended' event.
+    const cur = audios[currentIndex];
+    if (playing && cur && cur.duration && !cur.paused
+        && cur.currentTime >= cur.duration + 0.2 && currentIndex < episode.lines.length - 1) {
+      const stuckIdx = currentIndex;
+      currentIndex = -2; // prevent re-entry until playFrom advances it
+      playFrom(stuckIdx + 1);
+    }
     if (playing) rafId = requestAnimationFrame(tick);
   }
 
@@ -1451,7 +1669,9 @@ app.<span class="fn">get</span>(<span class="str">'/api/preview-voice'</span>, <
         resolve();
       });
       a.addEventListener('ended', () => {
-        if (playing) playFrom(i + 1);
+        // Guard against stale events from a previously-playing audio after a
+        // seek or force-advance — only the currently-active audio should advance.
+        if (playing && currentIndex === i) playFrom(i + 1);
       });
       audios[i] = a;
     });
@@ -1482,63 +1702,143 @@ app.<span class="fn">get</span>(<span class="str">'/api/preview-voice'</span>, <
   });
 
   // ---------- Voice picker ----------
+  function voicesForGender(gender) {
+    const all = voiceData.voices || [];
+    if (all.length) return all.filter(v => v.gender === gender);
+    // Back-compat: server returned only id arrays.
+    return (voiceData[gender] || []).map(id => ({ id, description: '', tags: [], gender }));
+  }
+
   function renderVoiceGrid(role, gender) {
     const grid = $('#vp-' + role + '-grid');
-    const voices = voiceData[gender] || [];
+    const voices = voicesForGender(gender);
+    const mode = role === 'host' ? hostVoiceMode : guestVoiceMode;
     const selected = role === 'host' ? selectedHostVoice : selectedGuestVoice;
     grid.innerHTML = '';
+
+    // "Auto" chip — clicking flips this role back to LLM-picked mode.
+    const auto = document.createElement('button');
+    auto.className = 'voice-chip auto-chip' + (mode === 'auto' ? ' selected' : '');
+    auto.dataset.voice = '__auto__';
+    auto.innerHTML = `<span class="vname">Auto</span><span class="vdesc">LLM picks</span>`;
+    auto.addEventListener('click', () => selectAuto(role));
+    grid.appendChild(auto);
+
     if (!voices.length) {
-      grid.innerHTML = '<div style="color:var(--text-faint);font-family:var(--mono);font-size:10px;padding:8px 14px;">No voices</div>';
+      const empty = document.createElement('div');
+      empty.style.cssText = 'color:var(--text-faint);font-family:var(--mono);font-size:10px;padding:8px 14px;';
+      empty.textContent = 'No voices';
+      grid.appendChild(empty);
       return;
     }
     voices.forEach(v => {
+      const isSelected = mode === 'manual' && v.id === selected;
       const chip = document.createElement('button');
-      chip.className = 'voice-chip' + (v === selected ? ' selected' : '');
-      chip.dataset.voice = v;
-      chip.innerHTML = `<span class="vname">${v}</span><svg class="preview-btn" viewBox="0 0 16 16" width="12" height="12" aria-label="Preview"><use href="#i-play"/></svg>`;
+      chip.className = 'voice-chip' + (isSelected ? ' selected' : '');
+      chip.dataset.voice = v.id;
+      const desc = v.description ? `<span class="vdesc">${v.description}</span>` : '';
+      chip.innerHTML = `<span class="vname">${v.id}</span>${desc}<svg class="preview-btn" viewBox="0 0 16 16" width="12" height="12" aria-label="Preview"><use href="#i-play"/></svg>`;
       chip.addEventListener('click', (e) => {
         if (e.target.closest('.preview-btn')) {
-          previewVoice(v, chip);
+          previewVoice(v.id, chip);
         } else {
-          selectVoice(role, v);
+          selectVoice(role, v.id);
         }
       });
       grid.appendChild(chip);
     });
   }
 
+  function updateModeTag(role) {
+    const el = $('#vp-' + role + '-mode');
+    if (!el) return;
+    const mode = role === 'host' ? hostVoiceMode : guestVoiceMode;
+    el.textContent = mode === 'auto' ? 'Auto' : 'Manual';
+    el.classList.toggle('active', mode === 'auto');
+  }
+
   function selectVoice(role, voice) {
     if (role === 'host') {
+      hostVoiceMode = 'manual';
       selectedHostVoice = voice;
       $('#vp-host-sel').textContent = voice;
-      $('#card-host .name').textContent = voice;
+      hName.textContent = voice;
+      updateModeTag('host');
       renderVoiceGrid('host', hostGender);
     } else {
+      guestVoiceMode = 'manual';
       selectedGuestVoice = voice;
       $('#vp-guest-sel').textContent = voice;
+      updateModeTag('guest');
       renderVoiceGrid('guest', guestGender);
     }
   }
 
+  function selectAuto(role) {
+    if (role === 'host') {
+      hostVoiceMode = 'auto';
+      $('#vp-host-sel').textContent = selectedHostVoice;
+      updateModeTag('host');
+      renderVoiceGrid('host', hostGender);
+    } else {
+      guestVoiceMode = 'auto';
+      $('#vp-guest-sel').textContent = selectedGuestVoice;
+      updateModeTag('guest');
+      renderVoiceGrid('guest', guestGender);
+    }
+  }
+
+  function stopPreview() {
+    if (previewAudio) { previewAudio.pause(); previewAudio.currentTime = 0; previewAudio = null; }
+    if (previewingChip) { previewingChip.classList.remove('previewing'); previewingChip = null; }
+  }
+
   async function previewVoice(voice_id, chip) {
-    if (previewAudio) { previewAudio.pause(); previewAudio = null; }
-    document.querySelectorAll('.voice-chip.previewing').forEach(c => c.classList.remove('previewing'));
+    // If this chip is already playing, pause it.
+    if (previewingChip === chip) { stopPreview(); return; }
+    stopPreview();
     chip.classList.add('previewing');
+    previewingChip = chip;
+
+    // Use cached Audio if available.
+    if (voicePreviewCache[voice_id]) {
+      const audio = voicePreviewCache[voice_id];
+      audio.currentTime = 0;
+      previewAudio = audio;
+      audio.play().catch(() => {});
+      audio.onended = () => { if (previewingChip === chip) stopPreview(); };
+      return;
+    }
+
+    // Fetch and cache.
     try {
       const r = await fetch('/api/preview-voice?voice_id=' + encodeURIComponent(voice_id));
       const json = await r.json();
       if (json.audio_url) {
-        previewAudio = new Audio(json.audio_url);
-        previewAudio.play().catch(() => {});
-        previewAudio.addEventListener('ended', () => {
-          chip.classList.remove('previewing');
-          previewAudio = null;
-        });
+        const audio = new Audio(json.audio_url);
+        voicePreviewCache[voice_id] = audio;
+        previewAudio = audio;
+        audio.play().catch(() => {});
+        audio.onended = () => { if (previewingChip === chip) stopPreview(); };
       } else {
-        chip.classList.remove('previewing');
+        if (previewingChip === chip) stopPreview();
       }
     } catch {
-      chip.classList.remove('previewing');
+      if (previewingChip === chip) stopPreview();
+    }
+  }
+
+  async function preloadAllPreviews(voices) {
+    // Stagger requests 300 ms apart so we don't hammer the API on page load.
+    // Server caches results, so reloads after the first visit are instant.
+    for (let i = 0; i < voices.length; i++) {
+      const v = voices[i];
+      if (voicePreviewCache[v.id]) continue;
+      await new Promise(res => setTimeout(res, 300));
+      fetch('/api/preview-voice?voice_id=' + encodeURIComponent(v.id))
+        .then(r => r.json())
+        .then(json => { if (json.audio_url) voicePreviewCache[v.id] = new Audio(json.audio_url); })
+        .catch(() => {});
     }
   }
 
@@ -1551,9 +1851,13 @@ app.<span class="fn">get</span>(<span class="str">'/api/preview-voice'</span>, <
       selectedGuestVoice = json.defaults?.guest || 'Dennis';
       $('#vp-host-sel').textContent = selectedHostVoice;
       $('#vp-guest-sel').textContent = selectedGuestVoice;
-      $('#card-host .name').textContent = selectedHostVoice;
+      hName.textContent = selectedHostVoice;
+      updateModeTag('host');
+      updateModeTag('guest');
       renderVoiceGrid('host', hostGender);
       renderVoiceGrid('guest', guestGender);
+      // Kick off background preload so previews are instant on first click.
+      preloadAllPreviews(json.voices || []);
     } catch (e) {
       console.error('loadVoices', e);
     }
@@ -1568,11 +1872,20 @@ app.<span class="fn">get</span>(<span class="str">'/api/preview-voice'</span>, <
     playSvg.innerHTML = PLAY;
     cardHost.classList.remove('errored');
     cardGuest.classList.remove('errored');
+    // Reset guest card so stale data from the previous episode doesn't linger.
+    gName.textContent = '—';
+    gTitle.textContent = 'Generating…';
+    cardGuest.dataset.gender = '';
     clearActive();
     progressBar.style.width = '0%';
     timeEl.textContent = '0:00 / 0:00';
     transcriptEl.innerHTML = '<div class="empty">— Awaiting first line —</div>';
     metaBlock.classList.remove('show');
+    const dlBtn = $('#dl-btn');
+    dlBtn.disabled = true;
+    dlBtn.classList.remove('packaging');
+    $('#dl-btn-text').textContent = 'Download MP3';
+    hideFanout();
     playBtn.disabled = true;
     segCount.textContent = '— / —';
     lastScrolledLine = -1;
@@ -1589,8 +1902,10 @@ app.<span class="fn">get</span>(<span class="str">'/api/preview-voice'</span>, <
     addLog(`Topic locked: "${topic}"`);
     addLog('Requesting script from DeepSeek-V4-Flash…');
 
+    const hostParam  = hostVoiceMode  === 'auto' ? 'auto' : selectedHostVoice;
+    const guestParam = guestVoiceMode === 'auto' ? 'auto' : selectedGuestVoice;
     const es = new EventSource(
-      `/api/generate?topic=${encodeURIComponent(topic)}&host_voice=${encodeURIComponent(selectedHostVoice)}&guest_voice=${encodeURIComponent(selectedGuestVoice)}&duration=${selectedDuration}`
+      `/api/generate?topic=${encodeURIComponent(topic)}&host_voice=${encodeURIComponent(hostParam)}&guest_voice=${encodeURIComponent(guestParam)}&duration=${selectedDuration}`
     );
     let total = 0;
     let done = 0;
@@ -1615,12 +1930,44 @@ app.<span class="fn">get</span>(<span class="str">'/api/preview-voice'</span>, <
       mCompany.textContent = m.company;
       mName.textContent = m.guest_name;
       mTitle.textContent = m.guest_title;
+      // Cross-reference gender from LLM before rendering the guest card name.
+      const resolvedGender = m.guest_gender || 'male';
+      const pickedVoice = (voiceData.voices || []).find(v => v.id === m.guest_voice);
+      const voiceGender = pickedVoice?.gender || resolvedGender;
+      // Only render guest name if gender is consistent — if mismatch, server already
+      // corrected the voice, so trust guest_name but flag the resolved gender.
       gName.textContent = m.guest_name;
+      gName.dataset.gender = voiceGender;
       gTitle.textContent = `${m.guest_title}, ${m.company}`;
+      cardGuest.dataset.gender = voiceGender;
       metaBlock.classList.add('show');
+      // Reflect resolved voices back to the picker (esp. when in Auto mode).
+      if (m.host_voice) {
+        selectedHostVoice = m.host_voice;
+        $('#vp-host-sel').textContent = m.host_voice;
+        hName.textContent = m.host_voice;
+        if (hostVoiceMode === 'auto') renderVoiceGrid('host', hostGender);
+      }
+      if (m.guest_voice) {
+        selectedGuestVoice = m.guest_voice;
+        $('#vp-guest-sel').textContent = m.guest_voice;
+        if (guestVoiceMode === 'auto') {
+          // Also flip the gender tab to match the LLM's pick so the chip is visible.
+          const picked = (voiceData.voices || []).find(v => v.id === m.guest_voice);
+          if (picked && picked.gender !== guestGender) {
+            guestGender = picked.gender;
+            document.querySelectorAll('.gender-tab[data-role="guest"]').forEach(t => {
+              t.classList.toggle('active', t.dataset.gender === guestGender);
+            });
+          }
+          renderVoiceGrid('guest', guestGender);
+        }
+      }
       addLog(`Script drafted — ${m.total} segments queued`);
+      if (m.guest_voice) addLog(`Voice match: ${m.guest_name} → ${m.guest_voice}`);
       setLoadingText('Synthesizing voices');
       setLoadingPct(8);
+      startFanout(m.total);
     });
 
     es.addEventListener('stage', (e) => {
@@ -1628,12 +1975,14 @@ app.<span class="fn">get</span>(<span class="str">'/api/preview-voice'</span>, <
       if (s.stage === 'tts' && s.status === 'start') {
         addLog(`Synthesizing ${s.speaker.toLowerCase()} segment ${String(s.index+1).padStart(2,'0')}…`);
         setLoadingText(`Synthesizing ${s.speaker.toLowerCase()} — segment ${s.index+1}/${s.total}`);
+        fanoutMarkStart(s.index, s.speaker);
       }
     });
 
     es.addEventListener('line', (e) => {
       const line = JSON.parse(e.data);
       episode.lines[line.index] = line;
+      fanoutMarkDone(line.index, !!line.error);
       done++;
       setLoadingPct(8 + (done / total) * 88);
       if (line.error) addLog(`! Segment ${String(line.index+1).padStart(2,'0')} failed: ${line.error.slice(0, 50)}`);
@@ -1657,6 +2006,8 @@ app.<span class="fn">get</span>(<span class="str">'/api/preview-voice'</span>, <
       es.close();
       setLoadingPct(100);
       addLog('All segments rendered. Ready to play.');
+      stopFanout();
+      $('#dl-btn').disabled = false;
       if (!playerRevealed) {
         playerRevealed = true;
         setTimeout(() => {
@@ -1678,6 +2029,7 @@ app.<span class="fn">get</span>(<span class="str">'/api/preview-voice'</span>, <
       const d = JSON.parse(e.data);
       addLog(`! Pipeline failed: ${d.error}`);
       setLoadingText('Generation failed');
+      stopFanout();
       es.close();
       genBtn.disabled = false;
       genBtn.querySelector('span').textContent = 'Retry';
@@ -1697,6 +2049,43 @@ app.<span class="fn">get</span>(<span class="str">'/api/preview-voice'</span>, <
     genBtn.disabled = true;
     genBtn.querySelector('span').textContent = 'Generating…';
     startGeneration(topic);
+  });
+
+  // ---------- Download MP3 ----------
+  $('#dl-btn').addEventListener('click', async () => {
+    const btn = $('#dl-btn');
+    if (btn.disabled) return;
+    const urls = (episode.lines || []).map(l => l && l.audio_url).filter(Boolean);
+    if (!urls.length) return;
+    const stem = (episode.guest_name || 'episode').toLowerCase().replace(/\s+/g, '-');
+    const filename = `${stem}-${Date.now()}`;
+    btn.disabled = true;
+    btn.classList.add('packaging');
+    $('#dl-btn-text').textContent = 'Packaging…';
+    try {
+      const r = await fetch('/api/download-episode', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ urls, filename }),
+      });
+      if (!r.ok) throw new Error(`Download ${r.status}`);
+      const blob = await r.blob();
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename + '.mp3';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      $('#dl-btn-text').textContent = 'Downloaded ✓';
+      setTimeout(() => { $('#dl-btn-text').textContent = 'Download MP3'; }, 2000);
+    } catch (e) {
+      $('#dl-btn-text').textContent = 'Failed — retry';
+      console.error('download', e);
+    } finally {
+      btn.classList.remove('packaging');
+      btn.disabled = false;
+    }
   });
 
   document.querySelectorAll('.topic-suggest .tag').forEach(t => {
