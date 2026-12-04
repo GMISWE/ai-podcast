@@ -320,6 +320,9 @@ async function handleGenerateStream(req, res) {
       return generateTTSLine(line.text, voice_id)
         .then((tts) => {
           const audio_url = tts.outcome?.audio_url || tts.audio_url || null;
+          if (typeof audio_url !== 'string' || !audio_url.trim()) {
+            throw new Error('GMI TTS returned no audio URL');
+          }
           const alignment = tts.outcome?.medias?.find(m => m.timestampInfo)?.timestampInfo?.wordAlignment;
           const words = alignment
             ? alignment.words.map((w, wi) => ({
@@ -329,12 +332,18 @@ async function handleGenerateStream(req, res) {
               })).filter(w => w.word.trim() && w.word.trim() !== ',')
             : [];
           sseSend(res, 'line', { index: i, speaker: line.speaker, text: line.text, audio_url, words, error: null });
+          return true;
         })
         .catch((e) => {
           sseSend(res, 'line', { index: i, speaker: line.speaker, text: line.text, audio_url: null, words: [], error: e.message });
+          return false;
         });
     });
-    await Promise.all(ttsTasks);
+    const rendered = await Promise.all(ttsTasks);
+    if (!rendered.some(Boolean)) {
+      sseSend(res, 'fail', { error: 'No audio segments were generated. Try again.' });
+      return;
+    }
 
     sseSend(res, 'done', { ok: true });
   } catch (e) {
@@ -426,6 +435,10 @@ const server = http.createServer(async (req, res) => {
   res.end('Not found');
 });
 
-server.listen(PORT, () => {
-  console.log(`AI Podcast on http://localhost:${PORT}`);
-});
+if (require.main === module) {
+  server.listen(PORT, () => {
+    console.log(`AI Podcast on http://localhost:${PORT}`);
+  });
+}
+
+module.exports = server;

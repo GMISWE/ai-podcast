@@ -100,5 +100,7 @@ Open `http://localhost:3000`.
 | `token` | `{ t: "<token>" }` — live LLM output |
 | `meta` | `{ company, guest_name, guest_title, total }` |
 | `line` | `{ index, speaker, text, audio_url, words[] }` |
-| `done` | `{ ok: true }` |
-| `fail` | `{ error: "…" }` |
+| `done` | `{ ok: true }` — at least one segment has audio |
+| `fail` | `{ error: "…" }` — generation failed or no segments have audio |
+
+Run the generation tests with `npm test`. They use local fixtures and do not need a GMI Cloud key.
