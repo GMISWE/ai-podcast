@@ -68,6 +68,21 @@ npm start
 
 Open `http://localhost:3000`.
 
+### Tests
+
+```bash
+npm test
+```
+
+The tests need no GMI Cloud key. `test/stream-error.test.js` drives the page in headless
+Chromium, so install a browser once:
+
+```bash
+npx playwright install chromium
+```
+
+Without one, that test reports itself as skipped and the suite still passes.
+
 ### Environment variables
 
 | Variable | Description |

@@ -2036,10 +2036,15 @@ app.<span class="fn">get</span>(<span class="str">'/api/preview-voice'</span>, <
       statusTag.textContent = 'Status — Error';
     });
 
+    // A dropped connection never delivers `fail`, so it has to tear the UI down itself.
     es.onerror = () => {
       es.close();
+      addLog('! Pipeline failed: the connection to the server was lost.');
+      setLoadingText('Generation failed');
+      stopFanout();
       genBtn.disabled = false;
       genBtn.querySelector('span').textContent = 'Retry';
+      statusTag.textContent = 'Status — Error';
     };
   }
 
